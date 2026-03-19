@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3-Day Comeback — Study Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0ede8;
+    --muted: #555;
+    --dim: #333;
+
+    --cc: #e05c8a;
+    --cc-bg: rgba(224,92,138,0.08);
+    --cc-border: rgba(224,92,138,0.2);
+
+    --iot: #2ec99a;
+    --iot-bg: rgba(46,201,154,0.08);
+    --iot-border: rgba(46,201,154,0.2);
+
+    --stqa: #8b7ff0;
+    --stqa-bg: rgba(139,127,240,0.08);
+    --stqa-border: rgba(139,127,240,0.2);
+
+    --ml: #f0a832;
+    --ml-bg: rgba(240,168,50,0.08);
+    --ml-border: rgba(240,168,50,0.2);
+
+    --break: #444;
+    --break-bg: rgba(255,255,255,0.03);
+    --break-border: rgba(255,255,255,0.06);
+
+    --done-check: #2ec99a;
+    --doing-check: #f0a832;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 48px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .title-block h1 {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .title-block h2 {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block h2 span {
+    color: var(--stqa);
+  }
+
+  .overall-ring {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+
+  .overall-ring svg {
+    transform: rotate(-90deg);
+    width: 72px;
+    height: 72px;
+  }
+
+  .ring-bg { fill: none; stroke: var(--dim); stroke-width: 3; }
+  .ring-fill { fill: none; stroke: var(--done-check); stroke-width: 3; stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s cubic-bezier(.4,0,.2,1);
+    stroke-dasharray: 201;
+    stroke-dashoffset: 201;
+  }
+
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .ring-sub {
+    font-size: 8px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+
+  /* Subject legend */
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .legend-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* Day tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .tab-btn:hover { color: var(--text); border-color: var(--border2); }
+
+  .tab-btn.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--border2);
+  }
+
+  .tab-done-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--done-check);
+    border-radius: 50%;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+
+  /* Day panel */
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  /* Day progress bar */
+  .day-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .day-progress-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: var(--dim);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .day-progress-bar {
+    height: 100%;
+    background: var(--done-check);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .day-progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Section label */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 20px 0 10px;
+    padding-left: 2px;
+  }
+
+  /* Block */
+  .block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .block:hover { border-color: var(--border2); background: var(--surface2); }
+
+  .block.done {
+    opacity: 0.55;
+  }
+
+  .block.doing {
+    border-color: rgba(240,168,50,0.3);
+    background: rgba(240,168,50,0.04);
+  }
+
+  /* Color accents */
+  .block.cc   { border-left: 2px solid var(--cc);   }
+  .block.iot  { border-left: 2px solid var(--iot);  }
+  .block.stqa { border-left: 2px solid var(--stqa); }
+  .block.ml   { border-left: 2px solid var(--ml);   }
+  .block.brk  { border-left: 2px solid var(--dim);  }
+
+  /* Status toggle */
+  .status-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--dim);
+    background: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .status-btn::after {
+    content: '';
+    display: block;
+    transition: all 0.15s;
+  }
+
+  .block.doing .status-btn {
+    border-color: var(--doing-check);
+    background: rgba(240,168,50,0.15);
+  }
+
+  .block.doing .status-btn::after {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--doing-check);
+  }
+
+  .block.done .status-btn {
+    border-color: var(--done-check);
+    background: var(--done-check);
+  }
+
+  .block.done .status-btn::after {
+    content: '✓';
+    font-size: 11px;
+    color: #0a0a0a;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Block content */
+  .block-content { flex: 1; min-width: 0; }
+
+  .block-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .block-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .block-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 300;
+  }
+
+  /* Badge */
+  .block-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-cc   { background: var(--cc-bg);   color: var(--cc);   border: 1px solid var(--cc-border);   }
+  .badge-iot  { background: var(--iot-bg);  color: var(--iot);  border: 1px solid var(--iot-border);  }
+  .badge-stqa { background: var(--stqa-bg); color: var(--stqa); border: 1px solid var(--stqa-border); }
+  .badge-ml   { background: var(--ml-bg);   color: var(--ml);   border: 1px solid var(--ml-border);   }
+  .badge-brk  { background: var(--break-bg); color: var(--muted); border: 1px solid var(--break-border); }
+  .badge-done { background: rgba(46,201,154,0.1); color: var(--done-check); border: 1px solid rgba(46,201,154,0.2); }
+
+  /* Milestone */
+  .milestone {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(46,201,154,0.15);
+    background: rgba(46,201,154,0.04);
+    margin: 12px 0;
+    font-size: 12px;
+    color: var(--done-check);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .milestone::before {
+    content: '◆';
+    font-size: 8px;
+    opacity: 0.6;
+  }
+
+  /* Reset button */
+  .footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--dim);
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { border-color: #c0392b; color: #c0392b; }
+
+  /* Exam day special */
+  .exam-card {
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 8px;
+  }
+
+  .exam-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .exam-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .exam-card-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .exam-status {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .exam-pill {
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .exam-pill:hover { border-color: var(--border2); color: var(--text); }
+  .exam-pill.selected-pending { border-color: var(--ml-border); background: var(--ml-bg); color: var(--ml); }
+  .exam-pill.selected-done    { border-color: var(--iot-border); background: var(--iot-bg); color: var(--iot); }
+
+  .flash {
+    animation: flashIn 0.3s ease;
+  }
+
+  @keyframes flashIn {
+    0% { opacity: 0.4; transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="title-block">
+        <h1>// academic comeback tracker</h1>
+        <h2>3-Day<br><span>Battle Plan</span></h2>
+      </div>
+      <div class="overall-ring">
+        <svg viewBox="0 0 72 72">
+          <circle class="ring-bg" cx="36" cy="36" r="32"/>
+          <circle class="ring-fill" id="ringFill" cx="36" cy="36" r="32"/>
+        </svg>
+        <div class="ring-label">
+          <span class="ring-pct" id="ringPct">0%</span>
+          <span class="ring-sub">done</span>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot" style="background:var(--cc)"></span>CC</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--iot)"></span>IOT</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--stqa)"></span>STQA</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--ml)"></span>ML</div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('tonight', this)">Tonight</button>
+    <button class="tab-btn" onclick="showTab('d3', this)">Day 3 — Mar 20</button>
+    <button class="tab-btn" onclick="showTab('d2', this)">Day 2 — Mar 21</button>
+    <button class="tab-btn" onclick="showTab('d1', this)">Day 1 — Mar 22</button>
+    <button class="tab-btn" onclick="showTab('exam', this)">Exam Days</button>
+  </div>
+
+  <!-- TONIGHT -->
+  <div id="tonight" class="day-panel active">
+    <div class="day-progress">
+      <span class="day-progress-text" id="prog-tonight">0 / 2 done</span>
+      <div class="day-progress-bar-wrap"><div class="day-progress-bar" id="bar-tonight"></div></div>
+    </div>
+    <div class="section-label">Mar 19 — Tonight</div>
+    <div class="block cc" id="b-t1" onclick="cycle('b-t1')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">11:30 PM – 12:30 AM</div>
+        <div class="block-title">CC Unit 3 — Understand</div>
+        <div class="block-sub">Read through, grasp concepts first</div>
+      </div>
+      <span class="block-badge badge-cc">1 hr</span>
+    </div>
+    <div class="block cc" id="b-t2" onclick="cycle('b-t2')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">12:30 AM – 3:00 AM</div>
+        <div class="block-title">CC Unit 3 — Assignment writing</div>
+        <div class="block-sub">Theory + diagrams, build notes as you write</div>
+      </div>
+      <span class="block-badge badge-cc">2.5 hrs</span>
+    </div>
+    <div class="milestone">✓ CC Unit 3 assignment done by end of tonight</div>
+    <div class="block brk" id="b-t3" onclick="cycle('b-t3')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">3:00 AM</div>
+        <div class="block-title">Sleep</div>
+      </div>
+      <span class="block-badge badge-brk">7 hrs</span>
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div id="d3" class="day-panel">
+    <div class="day-progress">
+      <span class="day-progress-text" id="prog-d3">0 / 10 done</span>
+      <div class="day-progress-bar-wrap"><div class="day-progress-bar" id="bar-d3"></div></div>
+    </div>
+    <div class="section-label">Morning</div>
+    <div class="block brk" id="b-d3-1" onclick="cycle('b-d3-1')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">10:00 – 11:00 AM</div>
+        <div class="block-title">Workout + freshen up</div>
+      </div>
+      <span class="block-badge badge-brk">1 hr</span>
+    </div>
+    <div class="block brk" id="b-d3-2" onclick="cycle('b-d3-2')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">11:00 – 11:30 AM</div>
+        <div class="block-title">Unproductive / settle</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="section-label">Afternoon — Finish CC</div>
+    <div class="block cc" id="b-d3-3" onclick="cycle('b-d3-3')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">11:30 AM – 12:30 PM</div>
+        <div class="block-title">CC Unit 4 — Understand</div>
+      </div>
+      <span class="block-badge badge-cc">1 hr</span>
+    </div>
+    <div class="block cc" id="b-d3-4" onclick="cycle('b-d3-4')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">12:30 – 3:00 PM</div>
+        <div class="block-title">CC Unit 4 — Assignment writing</div>
+      </div>
+      <span class="block-badge badge-cc">2.5 hrs</span>
+    </div>
+    <div class="milestone">✓ CC assignment fully done — Units 3 & 4 complete</div>
+    <div class="block brk" id="b-d3-5" onclick="cycle('b-d3-5')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">3:00 – 3:30 PM</div>
+        <div class="block-title">Break</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="section-label">Afternoon — IOT Begins</div>
+    <div class="block iot" id="b-d3-6" onclick="cycle('b-d3-6')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">3:30 – 4:30 PM</div>
+        <div class="block-title">IOT Unit 2 — Understand</div>
+      </div>
+      <span class="block-badge badge-iot">1 hr</span>
+    </div>
+    <div class="block iot" id="b-d3-7" onclick="cycle('b-d3-7')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">4:30 – 7:00 PM</div>
+        <div class="block-title">IOT Unit 2 — Notes</div>
+      </div>
+      <span class="block-badge badge-iot">2.5 hrs</span>
+    </div>
+    <div class="section-label">Night — IOT Continues</div>
+    <div class="block brk" id="b-d3-8" onclick="cycle('b-d3-8')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">7:00 – 7:30 PM</div>
+        <div class="block-title">Break</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="block iot" id="b-d3-9" onclick="cycle('b-d3-9')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">7:30 – 8:30 PM</div>
+        <div class="block-title">IOT Unit 3 — Understand</div>
+      </div>
+      <span class="block-badge badge-iot">1 hr</span>
+    </div>
+    <div class="block iot" id="b-d3-10" onclick="cycle('b-d3-10')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">8:30 – 11:00 PM</div>
+        <div class="block-title">IOT Unit 3 — Notes</div>
+      </div>
+      <span class="block-badge badge-iot">2.5 hrs</span>
+    </div>
+    <div class="block iot" id="b-d3-11" onclick="cycle('b-d3-11')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">11:00 PM – 12:00 AM</div>
+        <div class="block-title">IOT Unit 4 — Understand</div>
+      </div>
+      <span class="block-badge badge-iot">1 hr</span>
+    </div>
+    <div class="block iot" id="b-d3-12" onclick="cycle('b-d3-12')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">12:00 – 2:30 AM</div>
+        <div class="block-title">IOT Unit 4 — Notes</div>
+      </div>
+      <span class="block-badge badge-iot">2.5 hrs</span>
+    </div>
+    <div class="milestone">✓ IOT notes fully done — Units 2, 3 & 4 complete</div>
+    <div class="block brk" id="b-d3-13" onclick="cycle('b-d3-13')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">2:30 AM</div>
+        <div class="block-title">Sleep</div>
+      </div>
+      <span class="block-badge badge-brk">7 hrs</span>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div id="d2" class="day-panel">
+    <div class="day-progress">
+      <span class="day-progress-text" id="prog-d2">0 / 13 done</span>
+      <div class="day-progress-bar-wrap"><div class="day-progress-bar" id="bar-d2"></div></div>
+    </div>
+    <div class="section-label">Morning</div>
+    <div class="block brk" id="b-d2-1" onclick="cycle('b-d2-1')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">9:30 – 10:30 AM</div>
+        <div class="block-title">Workout + freshen up</div>
+      </div>
+      <span class="block-badge badge-brk">1 hr</span>
+    </div>
+    <div class="block brk" id="b-d2-2" onclick="cycle('b-d2-2')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">10:30 – 11:00 AM</div>
+        <div class="block-title">Unproductive / settle</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="block iot" id="b-d2-3" onclick="cycle('b-d2-3')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">11:00 AM – 12:00 PM</div>
+        <div class="block-title">IOT Unit 1 — Revisit (shaky)</div>
+        <div class="block-sub">Patch the weak foundation before exam</div>
+      </div>
+      <span class="block-badge badge-iot">1 hr</span>
+    </div>
+    <div class="section-label">Afternoon — STQA Notes</div>
+    <div class="block stqa" id="b-d2-4" onclick="cycle('b-d2-4')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">12:00 – 1:00 PM</div>
+        <div class="block-title">STQA Units 1 & 2 — Revisit (weak)</div>
+        <div class="block-sub">30 min each — key concepts only</div>
+      </div>
+      <span class="block-badge badge-stqa">1 hr</span>
+    </div>
+    <div class="block stqa" id="b-d2-5" onclick="cycle('b-d2-5')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">1:00 – 2:00 PM</div>
+        <div class="block-title">STQA Unit 3 — Understand</div>
+      </div>
+      <span class="block-badge badge-stqa">1 hr</span>
+    </div>
+    <div class="block stqa" id="b-d2-6" onclick="cycle('b-d2-6')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">2:00 – 4:30 PM</div>
+        <div class="block-title">STQA Unit 3 — Notes</div>
+      </div>
+      <span class="block-badge badge-stqa">2.5 hrs</span>
+    </div>
+    <div class="block brk" id="b-d2-7" onclick="cycle('b-d2-7')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">4:30 – 5:00 PM</div>
+        <div class="block-title">Break</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="block stqa" id="b-d2-8" onclick="cycle('b-d2-8')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">5:00 – 6:00 PM</div>
+        <div class="block-title">STQA Unit 4 — Understand</div>
+      </div>
+      <span class="block-badge badge-stqa">1 hr</span>
+    </div>
+    <div class="block stqa" id="b-d2-9" onclick="cycle('b-d2-9')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">6:00 – 8:30 PM</div>
+        <div class="block-title">STQA Unit 4 — Notes</div>
+      </div>
+      <span class="block-badge badge-stqa">2.5 hrs</span>
+    </div>
+    <div class="milestone">✓ STQA notes fully done — Units 3 & 4 complete</div>
+    <div class="section-label">Night — ML Sprint</div>
+    <div class="block brk" id="b-d2-10" onclick="cycle('b-d2-10')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">8:30 – 9:00 PM</div>
+        <div class="block-title">Break</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="block ml" id="b-d2-11" onclick="cycle('b-d2-11')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">9:00 – 10:15 PM</div>
+        <div class="block-title">ML Unit 1 — Understand + Notes</div>
+      </div>
+      <span class="block-badge badge-ml">1.25 hrs</span>
+    </div>
+    <div class="block ml" id="b-d2-12" onclick="cycle('b-d2-12')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">10:15 – 11:30 PM</div>
+        <div class="block-title">ML Unit 2 — Understand + Notes</div>
+      </div>
+      <span class="block-badge badge-ml">1.25 hrs</span>
+    </div>
+    <div class="block ml" id="b-d2-13" onclick="cycle('b-d2-13')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">11:30 PM – 12:45 AM</div>
+        <div class="block-title">ML Unit 3 — Understand + Notes</div>
+      </div>
+      <span class="block-badge badge-ml">1.25 hrs</span>
+    </div>
+    <div class="block ml" id="b-d2-14" onclick="cycle('b-d2-14')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">12:45 – 2:00 AM</div>
+        <div class="block-title">ML Unit 4 — Understand + Notes</div>
+      </div>
+      <span class="block-badge badge-ml">1.25 hrs</span>
+    </div>
+    <div class="milestone">✓ ML all 4 units done — 5 hrs total</div>
+    <div class="block brk" id="b-d2-15" onclick="cycle('b-d2-15')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">2:00 AM</div>
+        <div class="block-title">Sleep</div>
+      </div>
+      <span class="block-badge badge-brk">7 hrs</span>
+    </div>
+  </div>
+
+  <!-- DAY 1 -->
+  <div id="d1" class="day-panel">
+    <div class="day-progress">
+      <span class="day-progress-text" id="prog-d1">0 / 11 done</span>
+      <div class="day-progress-bar-wrap"><div class="day-progress-bar" id="bar-d1"></div></div>
+    </div>
+    <div class="section-label">Morning</div>
+    <div class="block brk" id="b-d1-1" onclick="cycle('b-d1-1')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">9:00 – 10:00 AM</div>
+        <div class="block-title">Workout + freshen up</div>
+      </div>
+      <span class="block-badge badge-brk">1 hr</span>
+    </div>
+    <div class="block brk" id="b-d1-2" onclick="cycle('b-d1-2')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">10:00 – 10:30 AM</div>
+        <div class="block-title">Unproductive / settle</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="section-label">STQA Full Revision</div>
+    <div class="block stqa" id="b-d1-3" onclick="cycle('b-d1-3')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">10:30 AM – 12:30 PM</div>
+        <div class="block-title">STQA Units 3 & 4 — Revision</div>
+        <div class="block-sub">Go through notes, recall without looking</div>
+      </div>
+      <span class="block-badge badge-stqa">2 hrs</span>
+    </div>
+    <div class="block stqa" id="b-d1-4" onclick="cycle('b-d1-4')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">12:30 – 2:30 PM</div>
+        <div class="block-title">STQA Units 1 & 2 — Revision</div>
+        <div class="block-sub">All 4 units solid before exam</div>
+      </div>
+      <span class="block-badge badge-stqa">2 hrs</span>
+    </div>
+    <div class="block brk" id="b-d1-5" onclick="cycle('b-d1-5')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">2:30 – 3:00 PM</div>
+        <div class="block-title">Break</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="section-label">IOT Head Start</div>
+    <div class="block iot" id="b-d1-6" onclick="cycle('b-d1-6')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">3:00 – 5:00 PM</div>
+        <div class="block-title">IOT Units 1 & 2 — Revision</div>
+      </div>
+      <span class="block-badge badge-iot">2 hrs</span>
+    </div>
+    <div class="block iot" id="b-d1-7" onclick="cycle('b-d1-7')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">5:00 – 7:00 PM</div>
+        <div class="block-title">IOT Units 3 & 4 — Revision</div>
+      </div>
+      <span class="block-badge badge-iot">2 hrs</span>
+    </div>
+    <div class="section-label">Evening</div>
+    <div class="block brk" id="b-d1-8" onclick="cycle('b-d1-8')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">7:00 – 7:30 PM</div>
+        <div class="block-title">Break</div>
+      </div>
+      <span class="block-badge badge-brk">30 min</span>
+    </div>
+    <div class="block cc" id="b-d1-9" onclick="cycle('b-d1-9')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">7:30 – 9:30 PM</div>
+        <div class="block-title">CC Units 1–4 — Light scan</div>
+        <div class="block-sub">Light touch, just refresh memory</div>
+      </div>
+      <span class="block-badge badge-cc">2 hrs</span>
+    </div>
+    <div class="block brk" id="b-d1-10" onclick="cycle('b-d1-10')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">9:30 PM</div>
+        <div class="block-title">Sleep — early night</div>
+        <div class="block-sub">STQA exam at 1 PM tomorrow</div>
+      </div>
+      <span class="block-badge badge-brk">rest up</span>
+    </div>
+  </div>
+
+  <!-- EXAM DAYS -->
+  <div id="exam" class="day-panel">
+    <div class="section-label">Mar 23</div>
+    <div class="exam-card" id="ec-stqa">
+      <div class="exam-card-header">
+        <span class="exam-card-title" style="color:var(--stqa)">STQA Exam</span>
+        <span class="exam-card-date">Mar 23 · 1:00 – 5:00 PM</span>
+      </div>
+      <div class="exam-status">
+        <button class="exam-pill" onclick="setExam('ec-stqa','pending')">⏳ Upcoming</button>
+        <button class="exam-pill" onclick="setExam('ec-stqa','done')">✓ Cleared</button>
+      </div>
+    </div>
+    <div class="block stqa" id="b-e1" onclick="cycle('b-e1')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">Evening after STQA</div>
+        <div class="block-title">IOT deep revision — 3 hrs</div>
+        <div class="block-sub">Prep for IOT exam tomorrow</div>
+      </div>
+      <span class="block-badge badge-iot">3 hrs</span>
+    </div>
+    <div class="section-label">Mar 24</div>
+    <div class="exam-card" id="ec-iot">
+      <div class="exam-card-header">
+        <span class="exam-card-title" style="color:var(--iot)">IOT Exam</span>
+        <span class="exam-card-date">Mar 24 · 1:00 – 5:00 PM</span>
+      </div>
+      <div class="exam-status">
+        <button class="exam-pill" onclick="setExam('ec-iot','pending')">⏳ Upcoming</button>
+        <button class="exam-pill" onclick="setExam('ec-iot','done')">✓ Cleared</button>
+      </div>
+    </div>
+    <div class="block iot" id="b-e2" onclick="cycle('b-e2')">
+      <button class="status-btn" tabindex="-1"></button>
+      <div class="block-content">
+        <div class="block-time">Evening after IOT</div>
+        <div class="block-title">CC deep revision — 3 hrs</div>
+        <div class="block-sub">Prep for CC exam tomorrow</div>
+      </div>
+      <span class="block-badge badge-cc">3 hrs</span>
+    </div>
+    <div class="section-label">Mar 25</div>
+    <div class="exam-card" id="ec-cc">
+      <div class="exam-card-header">
+        <span class="exam-card-title" style="color:var(--cc)">CC Exam</span>
+        <span class="exam-card-date">Mar 25 · 1:00 – 5:00 PM</span>
+      </div>
+      <div class="exam-status">
+        <button class="exam-pill" onclick="setExam('ec-cc','pending')">⏳ Upcoming</button>
+        <button class="exam-pill" onclick="setExam('ec-cc','done')">✓ Cleared</button>
+      </div>
+    </div>
+    <div class="milestone">◆ All 3 core exams cleared — comeback complete</div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span class="footer-note">// data saved in browser localStorage</span>
+    <button class="reset-btn" onclick="resetAll()">reset all progress</button>
+  </div>
+
+</div>
+
+<script>
+const DAYS = {
+  tonight: ['b-t1','b-t2','b-t3'],
+  d3: ['b-d3-1','b-d3-2','b-d3-3','b-d3-4','b-d3-5','b-d3-6','b-d3-7','b-d3-8','b-d3-9','b-d3-10','b-d3-11','b-d3-12','b-d3-13'],
+  d2: ['b-d2-1','b-d2-2','b-d2-3','b-d2-4','b-d2-5','b-d2-6','b-d2-7','b-d2-8','b-d2-9','b-d2-10','b-d2-11','b-d2-12','b-d2-13','b-d2-14','b-d2-15'],
+  d1: ['b-d1-1','b-d1-2','b-d1-3','b-d1-4','b-d1-5','b-d1-6','b-d1-7','b-d1-8','b-d1-9','b-d1-10'],
+  exam: ['b-e1','b-e2']
+};
+
+const EXAMS = ['ec-stqa','ec-iot','ec-cc'];
+const STATES = ['', 'doing', 'done'];
+const KEY = 'comeback_tracker_v2';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+
+function save(data) {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function cycle(id) {
+  const el = document.getElementById(id);
+  const data = load();
+  const cur = data[id] || '';
+  const next = STATES[(STATES.indexOf(cur) + 1) % STATES.length];
+  data[id] = next;
+  save(data);
+  el.className = el.className.replace(/\b(doing|done)\b/g, '').trim();
+  if (next) el.classList.add(next);
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 300);
+  updateAll();
+}
+
+function setExam(id, state) {
+  const data = load();
+  data[id] = state;
+  save(data);
+  renderExam(id, state);
+}
+
+function renderExam(id, state) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  const pills = card.querySelectorAll('.exam-pill');
+  pills.forEach(p => { p.classList.remove('selected-pending','selected-done'); });
+  if (state === 'pending') pills[0].classList.add('selected-pending');
+  if (state === 'done')    pills[1].classList.add('selected-done');
+}
+
+function updateAll() {
+  const data = load();
+  let totalBlocks = 0, totalDone = 0;
+
+  Object.entries(DAYS).forEach(([day, ids]) => {
+    const studyIds = ids.filter(id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('brk');
+    });
+    const done = studyIds.filter(id => data[id] === 'done').length;
+    const total = studyIds.length;
+    totalDone += done;
+    totalBlocks += total;
+
+    const bar = document.getElementById('bar-' + day);
+    const prog = document.getElementById('prog-' + day);
+    if (bar) bar.style.width = total ? Math.round((done/total)*100) + '%' : '0%';
+    if (prog) prog.textContent = done + ' / ' + total + ' done';
+  });
+
+  const pct = totalBlocks ? Math.round((totalDone / totalBlocks) * 100) : 0;
+  document.getElementById('ringPct').textContent = pct + '%';
+  const circ = 201;
+  document.getElementById('ringFill').style.strokeDashoffset = circ - (circ * pct / 100);
+
+  updateTabDots(data);
+}
+
+function updateTabDots(data) {
+  const tabMap = { tonight:'tonight', d3:'d3', d2:'d2', d1:'d1', exam:'exam' };
+  Object.entries(tabMap).forEach(([day, tabDay]) => {
+    const ids = DAYS[day] || [];
+    const studyIds = ids.filter(id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('brk');
+    });
+    const allDone = studyIds.length > 0 && studyIds.every(id => data[id] === 'done');
+    const btn = document.querySelector(`.tab-btn[onclick*="${day}"]`);
+    if (!btn) return;
+    const existing = btn.querySelector('.tab-done-dot');
+    if (allDone && !existing) {
+      const dot = document.createElement('span');
+      dot.className = 'tab-done-dot';
+      btn.appendChild(dot);
+    } else if (!allDone && existing) {
+      existing.remove();
+    }
+  });
+}
+
+function applyState(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = el.className.replace(/\b(doing|done)\b/g, '').trim();
+  if (state) el.classList.add(state);
+}
+
+function resetAll() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  localStorage.removeItem(KEY);
+  [...Object.values(DAYS).flat()].forEach(id => applyState(id, ''));
+  EXAMS.forEach(id => renderExam(id, ''));
+  updateAll();
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Init
+(function init() {
+  const data = load();
+  [...Object.values(DAYS).flat()].forEach(id => applyState(id, data[id] || ''));
+  EXAMS.forEach(id => renderExam(id, data[id] || ''));
+  updateAll();
+})();
+</script>
+</body>
+</html>
